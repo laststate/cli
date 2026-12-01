@@ -22,7 +22,7 @@ import { hexToRgb, brandRgbAt } from "./palette.js";
 
 type Pt = [number, number];
 
-// ─── Built-in raster geometry (SVG viewBox units, from assets/brand.svg) ────
+// Built-in raster geometry (SVG viewBox units, from assets/brand.svg)
 const STROKE_PTS: Pt[] = [
   [24, 102],
   [101.775, 102],
@@ -54,7 +54,7 @@ const FONT_SCALE = 6;
 const TEXT_X_SVG = 449;
 const TEXT_BASELINE_SVG = 116;
 
-// ─── 5x7 bitmap font (only glyphs needed for "LastState") ────────────────────
+// 5x7 bitmap font (only glyphs needed for "LastState")
 export const FONT: Record<string, string[]> = {
   L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
   a: [".....", ".....", ".###.", "....#", ".####", "#...#", ".###."],
@@ -66,7 +66,7 @@ export const FONT: Record<string, string[]> = {
 };
 const FONT_ADVANCE = 6 * FONT_SCALE;
 
-// ─── Pixel buffers ───────────────────────────────────────────────────────────
+// Pixel buffers
 export interface Pixels {
   w: number;
   h: number;
@@ -188,7 +188,7 @@ export function renderLogoPixels(): Pixels {
   return { w: LOGO_W, h: LOGO_H, data };
 }
 
-// ─── PNG decoder (8-bit, RGB/RGBA, non-interlaced) ────────────────────────────
+// PNG decoder (8-bit, RGB/RGBA, non-interlaced)
 function paeth(a: number, b: number, c: number): number {
   const p = a + b - c;
   const pa = Math.abs(p - a);
@@ -285,7 +285,7 @@ export function downscale(src: Pixels, targetW: number): Pixels {
   return { w, h, data };
 }
 
-// ─── PNG encoder (8-bit RGB, no filter) ───────────────────────────────────────
+// PNG encoder (8-bit RGB, no filter)
 function pngChunk(type: string, body: Uint8Array): Buffer {
   const len = Buffer.alloc(4);
   len.writeUInt32BE(body.length);
@@ -312,7 +312,7 @@ export function renderLogoPng(): Buffer {
   return Buffer.concat([sig, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw)), pngChunk("IEND", Buffer.alloc(0))]);
 }
 
-// ─── Sixel encoder ────────────────────────────────────────────────────────────
+// Sixel encoder
 const RAMP: Array<[number, number, number]> = Array.from({ length: 8 }, (_, i) => {
   const t = i / 7;
   return hexToRgb(
@@ -463,7 +463,7 @@ export function sixelFromPixels(px: Pixels): string {
   return sixelEncode(px, pal, at);
 }
 
-// ─── Braille ASCII art (fallback for non-image terminals) ─────────────────────
+// Braille ASCII art (fallback for non-image terminals)
 // Braille dot bits by (dx, dy): cols carry dots 1,2,3,7 / 4,5,6,8.
 const BRAILLE_COL = [
   [0x01, 0x02, 0x04, 0x40],
@@ -550,7 +550,7 @@ export function asciiFromPixels(px: Pixels, cols = 100): string {
   return lines.slice(start, end).join("\n");
 }
 
-// ─── Source resolution ───────────────────────────────────────────────────────
+// Source resolution
 function assetDir(): string {
   const here = dirname(fileURLToPath(import.meta.url));
   const candidates = [join(here, "..", "assets"), join(here, "..", "..", "assets")];

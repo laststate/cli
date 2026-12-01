@@ -83,7 +83,7 @@ export async function up(rawOpts: UpOpts) {
       try {
         const open = (await import("open")).default;
         await open(urls.trace);
-      } catch { /* noop */ }
+      } catch { /* ignore */ }
     }
     celebrate(`Stack ${rawOpts.appliance ? "appliance " : ""}up`, elapsed());
     console.log("");

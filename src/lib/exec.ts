@@ -10,7 +10,11 @@ export interface RunOpts {
   verbose?: boolean;
 }
 
-export async function run(cmd: string, args: string[], opts: RunOpts = {}) {
+export async function run(
+  cmd: string,
+  args: string[],
+  opts: RunOpts = {},
+): Promise<Awaited<ReturnType<typeof execa>>> {
   const execOpts: Options = {
     cwd: opts.cwd,
     env: { ...process.env, ...opts.env } as Record<string, string>,

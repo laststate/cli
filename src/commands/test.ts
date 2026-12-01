@@ -38,7 +38,7 @@ function findVectorsDir(hint?: string): string | null {
   for (const c of candidates) {
     try {
       if (c && existsSync(join(resolve(c), "manifest.json"))) return resolve(c);
-    } catch { /* noop */ }
+    } catch { /* ignore */ }
   }
   return null;
 }
@@ -85,7 +85,7 @@ function runVectorChecks(vectorsDir: string | null): Check[] {
     try {
       for (const f of readdirSync(join(vectorsDir, "valid"))) valid.push(`valid/${f}`);
       for (const f of readdirSync(join(vectorsDir, "invalid"))) invalid.push(`invalid/${f}`);
-    } catch { /* noop */ }
+    } catch { /* ignore */ }
     manifest = { valid, invalid };
   }
   const checks: Check[] = [];
