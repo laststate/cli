@@ -80,7 +80,7 @@ export function generateSecrets(opts: { onlyMissing?: boolean; envPath?: string 
       continue;
     }
     if (v && !isWeak(v) && !opts.onlyMissing) {
-      // --force not set semantics: default regenerates weak only; keep strong unless forced elsewhere
+      // Keep existing strong values; only missing or weak values are regenerated.
       results.push({ key: spec.key, action: "kept" });
       continue;
     }
@@ -90,8 +90,8 @@ export function generateSecrets(opts: { onlyMissing?: boolean; envPath?: string 
   const lines = Object.entries(cur).map(([k, v]) => `${k}=${v}`);
   writeFileSync(envPath, lines.join("\n") + "\n", { mode: 0o600 });
   try {
-    // chmod best-effort on windows ignored
-  } catch { /* noop */ }
+    // chmod is best-effort; ignored on Windows
+  } catch { /* ignore */ }
   return results;
 }
 

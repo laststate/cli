@@ -21,33 +21,62 @@ export interface InitOpts {
   yes?: boolean;
 }
 
+const TARGET_ARCH: Record<string, string> = {
+  esp32: "LS_ARCH_XTENSA",
+  "cortex-m": "LS_ARCH_CORTEX_M",
+  riscv: "LS_ARCH_RISCV",
+  riscv64: "LS_ARCH_RISCV64",
+  // Zephyr and Arduino run on many cores; pick the real one in main.c.
+  zephyr: "LS_ARCH_UNKNOWN",
+  arduino: "LS_ARCH_UNKNOWN",
+  host: "LS_ARCH_LINUX",
+};
+
 const TARGET_PRESET: Record<string, string> = {
-  esp32: "add_subdirectory(third_party/latch) # then idf_component_register / target_link_libraries(${PROJECT_NAME} PRIVATE laststate::latch)",
+  // ESP-IDF builds latch as an IDF component: latch/CMakeLists.txt returns
+  // early under ESP_PLATFORM, so the laststate::latch alias never exists
+  // there. Use the component manager and REQUIRES latch.
+  esp32: "# esp-idf: add latch as an IDF component (idf_component.yml -> latch: path: third_party/latch), then idf_component_register(SRCS \"main.c\" INCLUDE_DIRS \".\" REQUIRES latch)",
   "cortex-m": "add_subdirectory(third_party/latch)\ntarget_link_libraries(${PROJECT_NAME} PRIVATE laststate::latch)",
   riscv: "add_subdirectory(third_party/latch)\ntarget_link_libraries(${PROJECT_NAME} PRIVATE laststate::latch)",
   riscv64: "add_subdirectory(third_party/latch)\ntarget_link_libraries(${PROJECT_NAME} PRIVATE laststate::latch)",
-  zephyr: "# zephyr: add latch as west module, then target_link_libraries(app PRIVATE laststate::latch)",
-  arduino: "# arduino: copy latch/ into lib/, #include <latch/latch.h>",
+  // Zephyr builds latch as a west module whose library target is
+  // laststate_latch (zephyr/CMakeLists.txt), not laststate::latch.
+  zephyr: "# zephyr: add latch as a west module, then target_sources(app PRIVATE src/main.c) and target_link_libraries(app PRIVATE laststate_latch)",
+  arduino: "# arduino: copy latch/ into lib/, add -I lib/latch/src to the build flags, #include \"laststate/latch.h\"",
   host: "add_subdirectory(third_party/latch)\ntarget_link_libraries(${PROJECT_NAME} PRIVATE laststate::latch)",
 };
 
 function mainC(project: string, target: string): string {
   const device = `${project.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-001`;
+  const arch = TARGET_ARCH[target] ?? "LS_ARCH_UNKNOWN";
   const heapNote = target === "arduino" ? "/* constrained profile: breadcrumbs 16 */\n" : "";
-  return `#include <latch/latch.h>
+  return `#include "laststate/latch.h"
 ${heapNote}
-static ls_transport_t *s_transport; /* register your UART/TCP transport here */
+static ls_identity_t s_identity = {
+    .project_id = "${project}",
+    .device_id = "${device}",
+    .firmware_version = "v0.0.0",
+    .firmware_build_id = "dev-build",
+};
+
+static uint32_t timestamp_ms(void *context) {
+    (void)context;
+    return 0; /* return a monotonic millisecond counter */
+}
 
 void app_init(void) {
-    static ls_config_t cfg = {
-        .device_id = "${device}",
-        .firmware_version = "v1.0.0",
-        .build_id = "dev-build",
-        /* .storage = LS_STORAGE_FLASH, */
-        /* .transport = s_transport, */
+    static const ls_config_t cfg = {
+        .identity = &s_identity,
+        .architecture = ${arch},
+        .timestamp_ms = timestamp_ms,
     };
-    ls_init(&cfg);
-    /* ls_transport_register(s_transport); -- register BEFORE ls_boot() */
+    if (ls_init(&cfg) != LS_OK) {
+        return;
+    }
+    /* Register the backend that reaches your Relay BEFORE ls_boot():
+     *   ls_transport_register(&my_uart_transport);   // include/laststate/transport.h
+     */
     ls_boot();
     ls_breadcrumb("app:init");
 }
@@ -136,7 +165,7 @@ export async function init(rawOpts: InitOpts) {
     files: isNewDir
       ? [`${name}/laststate.yaml`, `${name}/main.c`, `${name}/CMakeLists.patch.txt`]
       : ["laststate.yaml", "main.c"],
-    next: ["add #include <latch/latch.h>", "cmake --preset host-debug", "laststate mock", "laststate test"],
+    next: ["add #include \"laststate/latch.h\"", "cmake --preset host-debug", "laststate mock", "laststate test"],
   };
 
   if (isJson()) {

@@ -64,7 +64,7 @@ export async function ingest(input: string | undefined, rawOpts: IngestOpts) {
   }
 
   const endpoint = to === "trace" ? `${url.replace(/\/$/, "")}/v1/ingest` : `${url.replace(/\/$/, "")}/v1/ingest`;
-  const bar = progressBar(files.length, "ingest", "arq");
+  const bar = progressBar(files.length, "ingest", "file");
   const results: Array<{ file: string; id?: string; status?: number; duplicate?: boolean; error?: string }> = [];
   let sentBytes = 0;
   for (const f of files) {
@@ -81,7 +81,7 @@ export async function ingest(input: string | undefined, rawOpts: IngestOpts) {
       });
       const body = await res.text().catch(() => "");
       let parsed: { id?: string; duplicate?: boolean } = {};
-      try { parsed = JSON.parse(body); } catch { /* noop */ }
+      try { parsed = JSON.parse(body); } catch { /* ignore */ }
       const id = res.headers.get("X-Last-State-Event-ID") ?? parsed.id;
       results.push({ file: basename(f), id: id ?? undefined, status: res.status, duplicate: parsed.duplicate });
       if (![200, 201, 202].includes(res.status)) {
