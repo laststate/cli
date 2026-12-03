@@ -3,6 +3,7 @@ import { getFlags, setGlobalFlags } from "./lib/logger.js";
 import { logoStatic } from "./ui/brand.js";
 import { init } from "./commands/init.js";
 import { test } from "./commands/test.js";
+import { verify } from "./commands/verify.js";
 import { mock } from "./commands/mock.js";
 import { analyze } from "./commands/analyze.js";
 import { config, configList, configGet, configSet, configPaths, configGenerateSecrets, configPreflight } from "./commands/config.js";
@@ -85,6 +86,8 @@ export function createProgram(): Command {
     .option("--filter <s>", "Filter checks by name")
     .option("--vectors-path <p>", "Path to protocol/test-vectors")
     .action(test);
+
+  program.command("verify").description("Guided first-crash self-test (inject -> capture -> spool -> decode -> delivered)").option("--verbose","Verbose output").option("--vectors-path <p>","Path to protocol/test-vectors").action(verify);
 
   program.command("mock").description("Run mock Trace/Relay for development")
     .option("--port <port>", "Port", "8080")
