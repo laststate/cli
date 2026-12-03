@@ -70,8 +70,9 @@ nonzero only when a required check fails.
 ### Run the stack
 
 ```sh
-git clone --recurse-submodules https://github.com/laststate/laststate.git
+git clone https://github.com/laststate/laststate.git
 cd laststate
+git submodule update --init trace relay simulator
 laststate up --open
 laststate sim run --scenario crash-storm
 laststate status
@@ -79,9 +80,11 @@ laststate down
 ```
 
 `up` runs `docker compose` from the repo root, waits for health and can open
-the Trace UI. `--appliance` uses `docker-compose.appliance.yml`; `--no-sim`
-skips the simulator. `sim run` accepts `demo`, `steady`, `crash-storm`,
-`outage`, `recovery` or `boot-loop`.
+the Trace UI. The full stack needs the private `billing-service` submodule;
+for a public first-run without it use
+`docker compose -f docker-compose.lite.yml up -d`. `--appliance` uses
+`docker-compose.appliance.yml`; `--no-sim` skips the simulator. `sim run`
+accepts `demo`, `steady`, `crash-storm`, `outage`, `recovery` or `boot-loop`.
 
 ### Add Latch to firmware
 
