@@ -76,18 +76,15 @@ jobs:
           fi
       - name: Pack tarball for the GitHub release
         run: |
-          npm pack
-          mkdir -p dist-release && mv laststate-cli-*.tgz dist-release/
-      - name: Smoke test published package
+          mkdir -p dist-release
+          npm pack --pack-destination dist-release
+      - name: Smoke test packed tarball (no unpinned re-install)
+        # Extract the packed artifact and run it; avoids `npm install <pkg>` /
+        # `npx <pkg>` which cannot be pinned by hash. Scaffolding; not run here.
         run: |
-          cd "$(mktemp -d)"
-          for i in $(seq 1 10); do
-            npm install laststate-cli@"${GITHUB_REF_NAME#v}" --no-save && break
-            echo "retry $i: package not yet visible on registry" >&2
-            sleep 15
-          done
-          # use the just-installed local bin; avoids unpinned `npx <pkg>` fetch
-          ./node_modules/.bin/laststate --help
+          tmp="$(mktemp -d)"
+          tar -xzf dist-release/laststate-cli-*.tgz -C "$tmp"
+          node "$tmp/package/dist/index.js" --help
       - name: Create GitHub release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v2
         with:
