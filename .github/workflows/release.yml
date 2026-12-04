@@ -86,7 +86,8 @@ jobs:
             echo "retry $i: package not yet visible on registry" >&2
             sleep 15
           done
-          npx laststate --help
+          # use the just-installed local bin; avoids unpinned `npx <pkg>` fetch
+          ./node_modules/.bin/laststate --help
       - name: Create GitHub release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v2
         with:
