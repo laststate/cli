@@ -32,6 +32,7 @@ jobs:
         with:
           results_file: results.sarif
           results_format: sarif
+          repo_token: ${{ secrets.GH_TOKEN }}
           # Publish to GitHub code scanning + the public OpenSSF API.
           # Requires the repo to be public + id-token: write; no local effect.
           publish_results: true
