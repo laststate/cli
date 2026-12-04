@@ -5,23 +5,33 @@ on:
   pull_request:
     branches: [master, main]
   workflow_dispatch:
-permissions:
-  contents: read
+
+# Least privilege: no token permissions by default; grant per-job below.
+permissions: {}
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 20
           cache: npm
-      - name: Install
+      - name: Install (locked, reproducible; lockfile integrity enforced by npm ci)
         run: npm ci
       - name: Build
         run: npm run build
       - name: Test
         run: npm test
+      - name: Audit dependencies (fail on any known vulnerability)
+        run: npm audit --audit-level=info
+      - name: Verify registry signatures + attestations
+        run: npm audit signatures
       - name: Smoke test built binary
         run: node dist/index.js --help

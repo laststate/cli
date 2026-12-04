@@ -1,4 +1,44 @@
+# dependencies
 node_modules/
+
+# build output / committed binaries excluded
 dist/
+dist-release/
+build/
+out/
+*.tsbuildinfo
+
+# release / package artifacts (binaries) - do not commit
+*.tgz
+*.tar.gz
+*.zip
+*.exe
+*.dll
+*.so
+*.dylib
+*.bin
+
+# logs / OS
 *.log
 .DS_Store
+Thumbs.db
+
+# test / coverage
+coverage/
+.nyc_output/
+
+# secrets / env
+.env
+.env.*
+!.env.example
+
+# generated SARIF / SBOM / scan outputs are produced in CI artifacts, not committed
+results.sarif
+*.sarif
+
+# scorecard local outputs
+security-scorecard/outputs/
+
+# editor
+.vscode/
+.idea/

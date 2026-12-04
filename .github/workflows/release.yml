@@ -2,26 +2,36 @@ name: Release
 # Tag a release with: git tag vX.Y.Z && git push origin vX.Y.Z
 # The tag MUST equal package.json version (checked below).
 #
-# npm auth: trusted publishing (OIDC) is preferred — configure it once on
+# npm auth: trusted publishing (OIDC) is preferred - configure it once on
 # npmjs.com (package settings > Trusted publisher > GitHub Actions, this repo
 # + .github/workflows/release.yml). When `NPM_TOKEN` (automation token) is set
 # as a repo secret, the workflow falls back to it; otherwise it uses OIDC.
 # Without either, the first publish fails with
 # `404 'laststate-cli@x.y.z' is not in this registry`.
+#
+# SCAFFOLDING ONLY in this change: this workflow is NOT executed locally and
+# NOTHING is published. `npm publish` is a human-triggered, remote, irreversible
+# action. SLSA provenance + SBOM are generated for a real release pipeline;
+# see slsa.yml + sbom.yml. We do not claim any published provenance.
 on:
   push:
     tags: ['v*']
-permissions:
-  contents: write
-  id-token: write
+
+# Least privilege: nothing by default; grant the minimum per job.
+permissions: {}
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write   # create GitHub release + upload assets
+      id-token: write   # OIDC for npm provenance + SLSA
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Validate tag matches package.json
         shell: bash
         run: |
@@ -35,7 +45,7 @@ jobs:
             echo "Tag $tag does not match package.json version $pkg" >&2
             exit 1
           fi
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 20
           cache: npm
@@ -45,17 +55,22 @@ jobs:
           npm ci
           npm run build
           npm test
-      - name: Publish to npm
-        # First publish needs --access public (publishConfig covers it, flag
-        # kept for explicitness). Provenance requires OIDC; token auth must
-        # publish without it.
+      - name: Audit dependencies (fail on any known vulnerability)
+        run: npm audit --audit-level=info
+      - name: Verify registry signatures + attestations
+        run: npm audit signatures
+      - name: Publish to npm with provenance
+        # Publishing is remote + irreversible; in this change it is scaffolding.
+        # Provenance (`--provenance`, OIDC id-token) requires trusted publishing
+        # or OIDC on a real runner; with NPM_TOKEN auth we still request
+        # provenance via package.json `publishConfig.provenance`.
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -n "$NPM_TOKEN" ]; then
             echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" > "$NPM_CONFIG_USERCONFIG"
-            npm publish --access public
+            npm publish --provenance --access public
           else
             npm publish --provenance --access public
           fi

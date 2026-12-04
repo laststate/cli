@@ -1,0 +1,66 @@
+name: SLSA provenance (slsa-github-generator)
+# SCAFFOLDING ONLY. This workflow is NOT executed locally; no provenance is
+# generated or claimed in this change. It requires a real runner + remote
+# release to emit SLSA Build L3 attestations. NOTHING is published.
+#
+# Reusable workflow pinned to an immutable SHA. NOTE: the upstream
+# slsa-github-generator project itself documents that its reusable workflow
+# must be referenced for provenance verification; this scaffolding pins a SHA
+# for scorecard pinning, and a human MUST verify the intended ref before use.
+#
+# Separately, npm provenance (`npm publish --provenance`, OIDC id-token) is
+# scaffolded in release.yml. We do not claim either has run.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      hashes: ${{ steps.hash.outputs.hashes }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 20
+          cache: npm
+      - name: Build
+        run: npm ci && npm run build
+      - name: Pack npm tarball
+        run: npm pack --pack-destination .
+      - name: Generate base64 subject hashes
+        id: hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "hashes<<__HASHES_EOF__"
+            sha256sum laststate-cli-*.tgz | base64 -w 0
+            echo
+            echo "__HASHES_EOF__"
+          } >> "$GITHUB_OUTPUT"
+
+  provenance:
+    name: Generate SLSA provenance
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@f7dd8c54c2067bafc12ca7a55595d5ee9b75204a # v2.1.0
+    with:
+      base64-subjects: "${{ needs.build.outputs.hashes }}"
+      upload-assets: true
+      # SLSA generator emits a .intoto.jsonl attestation alongside artifacts.

@@ -1,0 +1,16 @@
+# Gitleaks configuration. Keep default rules; allowlist one clearly-fake test fixture.
+title = "laststate-cli gitleaks config"
+
+[extend]
+useDefault = true
+
+# `test/cli.test.ts` contains a deliberately literal, non-functional token
+# ("lst_ingest_abc123") whose ONLY purpose is to assert that
+# validateRelayConfigYaml REJECTS literal relay tokens. It is not a real
+# secret and grants no access. This is a documented false-positive allowlist,
+# not suppression of a real finding. NO real secret is allowlisted.
+[[allowlists]]
+description = "Fake literal relay token used to test rejection of literal tokens in relay-config validation; not a real secret"
+paths = ["test/cli.test.ts"]
+regexTarget = "match"
+regexes = ["lst_ingest_abc123"]

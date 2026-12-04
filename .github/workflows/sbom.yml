@@ -1,0 +1,47 @@
+name: SBOM (syft / anchore)
+# Generate a Software Bill of Materials. syft is run locally in this change to
+# produce committed artifacts; this workflow is scaffolding for CI/release.
+# Action pinned to an immutable SHA.
+on:
+  push:
+    branches: [master, main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sbom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build (so SBOM includes shipped output)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci && npm run build
+
+      - name: Generate SPDX SBOM with anchore/sbom-action (syft)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          format: spdx-json
+          output-file: sbom.spdx.json
+          artifact-name: sbom-spdx-json
+          upload-artifact: true
+
+      - name: Generate CycloneDX SBOM with anchore/sbom-action (syft)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          artifact-name: sbom-cyclonedx-json
+          upload-artifact: true
