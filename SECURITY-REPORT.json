@@ -1,0 +1,135 @@
+{
+  "generated": "2026-12-04T03:13:42.071Z",
+  "tool": {
+    "name": "OpenSSF Scorecard",
+    "version": "v5.7.0",
+    "mode": "local",
+    "format": "json"
+  },
+  "repo": {
+    "name": "github.com/laststate/cli",
+    "local": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\security-scorecard\\work\\cli",
+    "branch": "security-max",
+    "nothingPushed": true
+  },
+  "scorecardLocalScore": 10,
+  "baselineLocalScore": 5.2,
+  "baselineNote": "Task note recorded score=3.7 (remote OpenSSF Scorecard run); local --local baseline measured here = 5.2",
+  "checks": [
+    {
+      "name": "Binary-Artifacts",
+      "score": 10,
+      "reason": "no binaries found in the repo",
+      "baselineScore": 10,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts"
+    },
+    {
+      "name": "Dangerous-Workflow",
+      "score": 10,
+      "reason": "no dangerous workflow patterns detected",
+      "baselineScore": 10,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#dangerous-workflow"
+    },
+    {
+      "name": "Dependency-Update-Tool",
+      "score": 10,
+      "reason": "update tool detected",
+      "baselineScore": 10,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#dependency-update-tool"
+    },
+    {
+      "name": "Fuzzing",
+      "score": 10,
+      "reason": "project is fuzzed",
+      "baselineScore": 0,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#fuzzing"
+    },
+    {
+      "name": "License",
+      "score": 9,
+      "reason": "license file detected",
+      "baselineScore": 9,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#license"
+    },
+    {
+      "name": "Packaging",
+      "score": 10,
+      "reason": "packaging workflow detected",
+      "baselineScore": 10,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#packaging"
+    },
+    {
+      "name": "Pinned-Dependencies",
+      "score": 10,
+      "reason": "all dependencies are pinned",
+      "baselineScore": 6,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies"
+    },
+    {
+      "name": "SAST",
+      "score": 10,
+      "reason": "SAST tool detected: CodeQL",
+      "baselineScore": 0,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#sast"
+    },
+    {
+      "name": "Security-Policy",
+      "score": 10,
+      "reason": "security policy file detected",
+      "baselineScore": 0,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#security-policy"
+    },
+    {
+      "name": "Token-Permissions",
+      "score": 10,
+      "reason": "GitHub workflow tokens follow principle of least privilege",
+      "baselineScore": 0,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#token-permissions"
+    },
+    {
+      "name": "Vulnerabilities",
+      "score": 10,
+      "reason": "0 existing vulnerabilities detected",
+      "baselineScore": 0,
+      "documentation": "https://github.com/ossf/scorecard/blob/main/docs/checks.md#vulnerabilities"
+    }
+  ],
+  "gatedNotEvaluatedLocally": {
+    "description": "OpenSSF Scorecard --local runs only file-based checks; these require a remote repository + GitHub API (and/or human/badge registration) and are NOT evaluated or claimed here.",
+    "checks": [
+      "Branch-Protection",
+      "CI-Tests",
+      "CII-Best-Practices",
+      "Code-Review",
+      "Contributors",
+      "Maintained",
+      "Signed-Releases"
+    ]
+  },
+  "honestCaveats": [
+    "Local-only run on branch security-max. Nothing pushed; no PR; no npm publish; no remote run of scorecard-action/CodeQL/SLSA/SBOM; no provenance claimed.",
+    "Final local scorecard score=10 (aggregate). License check reports 9/10 locally (Apache-2.0 detected; cannot confirm SPDX approval offline).",
+    "Vulnerabilities=0 (npm audit + scorecard OSV); no advisories suppressed; npm audit fix applied; vitest bumped 3.x->5.1.2 (semver major) to clear transitive advisories; tests still pass.",
+    "Pinned-Dependencies=10: all GitHub-owned + third-party actions pinned to immutable commit SHA; npm commands pinned; note slsa-github-generator pinned by SHA as scaffolding while upstream documents tag-ref preference for provenance verification.",
+    "Fuzzing=10 via fast-check property-based tests (test/fuzz.test.ts); not OSS-Fuzz/ClusterFuzzLite (no remote).",
+    "SAST=10 via scaffolded CodeQL workflow; not executed locally.",
+    "Packaging=10 via scaffolded release.yml (npm publish --provenance) + SLSA + SBOM; NOT published; npm publish is human/remote.",
+    "Signed-Releases is gated (not evaluated locally); npm provenance + SLSA scaffolding present but no release produced.",
+    "CII-Best-Practices is gated; BEST-PRACTICES-EVIDENCE.md provided; human must register at bestpractices.dev.",
+    "Binary-Artifacts=10; no committed build artifacts. assets/brand.png is a committed source asset (real logo, tested); not a binary artifact; scorecard passes.",
+    "Secret scan: Gitleaks git-history + working-tree scan = no leaks; one documented false-positive test fixture allowlisted in .gitleaks.toml.",
+    "Lockfile integrity: package-lock.json committed; npm ci reproducible; npm audit signatures verified."
+  ],
+  "verification": {
+    "npmTest": "vitest run: 48 passed (8 files)",
+    "npmAudit": "found 0 vulnerabilities",
+    "npmAuditSignatures": "253 packages verified registry signatures; 46 verified attestations",
+    "npmCi": "clean reproducible install; lockfile integrity enforced",
+    "build": "tsc + copy assets: ok",
+    "secretScan": "gitleaks: no leaks (git history + working tree)",
+    "sbom": [
+      "sbom/sbom.spdx.json (SPDX, syft)",
+      "sbom/sbom.cdx.json (CycloneDX, syft)"
+    ]
+  }
+}

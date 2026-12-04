@@ -1,0 +1,17 @@
+# Code owners for laststate-cli.
+#
+# Ownership is enforced via branch protection ("require review from Code
+# Owners") on GitHub; this file alone does not enforce anything.
+#
+# NOTE: `@laststate` is the repository-owning organization. A human maintainer
+# MUST verify this maps to real user/team handles and adjust (e.g.
+# `@laststate/maintainers`) before relying on required Code Owner reviews.
+# No individual handles are fabricated here.
+
+* @laststate
+
+# Security-sensitive areas - restrict review to maintainers (verify team name).
+/.github/                @laststate
+/SECURITY.md             @laststate
+/security.txt            @laststate
+/.well-known/security.txt @laststate
