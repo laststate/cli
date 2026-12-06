@@ -17,7 +17,9 @@ export interface TestOpts {
 interface Check { check: string; state: "pass" | "fail" | "skip"; hint: string }
 
 function findVectorsDir(hint?: string): string | null {
-  const envVec = process.env.LASTSTATE_PROTOCOL_VECTORS;\n  const candidates = [\n    envVec,
+  const envVec = process.env.LASTSTATE_PROTOCOL_VECTORS;
+  const candidates = [
+    envVec,
     hint,
     "protocol/test-vectors",
     "../protocol/test-vectors",
