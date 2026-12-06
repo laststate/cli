@@ -17,7 +17,9 @@ export interface TestOpts {
 interface Check { check: string; state: "pass" | "fail" | "skip"; hint: string }
 
 function findVectorsDir(hint?: string): string | null {
+  const envVec = process.env.LASTSTATE_PROTOCOL_VECTORS;
   const candidates = [
+    envVec,
     hint,
     "protocol/test-vectors",
     "../protocol/test-vectors",
@@ -34,7 +36,6 @@ function findVectorsDir(hint?: string): string | null {
     cur = next;
   }
   // absolute repo fallback
-  candidates.push("C:/Users/USER/LastState/protocol/test-vectors");
   for (const c of candidates) {
     try {
       if (c && existsSync(join(resolve(c), "manifest.json"))) return resolve(c);
