@@ -9,9 +9,9 @@ export interface Bar {
 }
 
 const noop: Bar = {
-  tick: (_n?: number, _d?: string) => {},
+  tick: () => {},
   stop: () => {},
-  update: (_n: number, _d?: string) => {},
+  update: () => {},
 };
 
 function fmtEta(ms: number): string {

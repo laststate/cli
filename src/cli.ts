@@ -5,7 +5,7 @@ import { init } from "./commands/init.js";
 import { test } from "./commands/test.js";
 import { mock } from "./commands/mock.js";
 import { analyze } from "./commands/analyze.js";
-import { config, configList, configGet, configSet, configPaths, configGenerateSecrets, configPreflight } from "./commands/config.js";
+import { configList, configGet, configSet, configPaths, configGenerateSecrets, configPreflight } from "./commands/config.js";
 import { build } from "./commands/build.js";
 import { flash } from "./commands/flash.js";
 import { ingest } from "./commands/ingest.js";

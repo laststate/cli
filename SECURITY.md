@@ -63,6 +63,5 @@ misuse. We do not run a paid bug-bounty program.
 - A machine-readable summary lives in `.well-known/security.txt` and
   `security.txt` (RFC 9116).
 
-See `SECURITY-REPORT.md` / `SECURITY-REPORT.json` for the OpenSSF Scorecard
-assessment produced in this change, and `BEST-PRACTICES-EVIDENCE.md` for
-OpenSSF Best Practices evidence (with human-action items clearly marked).
+Release and signing setup is described in `SIGNING.md` and the release
+workflows in `.github/workflows/`.
