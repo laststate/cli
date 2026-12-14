@@ -1,6 +1,4 @@
 import chalk from "chalk";
-import CliProgress from "cli-progress";
-import { getFlags } from "../lib/logger.js";
 
 export const theme = {
   primary: chalk.hex("#7757F7"),
